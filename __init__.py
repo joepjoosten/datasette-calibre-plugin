@@ -7,11 +7,11 @@ class DatasetteStore(StoreBase):
     description = 'Search and download books from a Datasette-powered library.'
     supported_platforms = ['windows', 'osx', 'linux']
     author = 'Custom'
-    version = (1, 0, 0)
+    version = (1, 0, 1)
     minimum_calibre_version = (5, 0, 0)
     formats = ['EPUB', 'MOBI', 'PDF', 'AZW3', 'CBR', 'CBZ', 'FB2', 'DJVU', 'TXT']
     drm_free_only = True
     actual_plugin = 'calibre_plugins.store_datasette.datasette_store:DatasetteStore'
 
-    def customization_help(self, gui=False):
-        return 'Configure the Datasette server address and search options.'
+    def is_customizable(self):
+        return True

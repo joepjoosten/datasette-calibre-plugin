@@ -384,6 +384,15 @@ FROM summary
         """Create a browser instance for making requests."""
         return browser()
 
+    def config_widget(self):
+        """Return the configuration widget."""
+        from calibre_plugins.store_datasette.config import ConfigWidget
+        return ConfigWidget(self)
+
+    def save_settings(self, config_widget):
+        """Save settings from the config widget."""
+        config_widget.save_settings()
+
 
 # For compatibility
 Store = DatasetteStore

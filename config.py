@@ -17,7 +17,6 @@ except ImportError:
     )
 
 from calibre import browser
-from calibre.gui2.store.basic_config import BasicStoreConfigWidget
 
 from .constants import (
     DEFAULT_SERVER,
@@ -28,12 +27,12 @@ from .constants import (
 )
 
 
-class ConfigWidget(BasicStoreConfigWidget):
+class ConfigWidget(QWidget):
     """Configuration widget for Datasette Store plugin."""
 
-    def __init__(self, plugin):
-        BasicStoreConfigWidget.__init__(self, plugin)
-        self.plugin = plugin
+    def __init__(self, store):
+        QWidget.__init__(self)
+        self.store = store
 
         # Main layout
         layout = QVBoxLayout(self)
@@ -118,8 +117,8 @@ class ConfigWidget(BasicStoreConfigWidget):
         self._load_settings()
 
     def _load_settings(self):
-        """Load settings from plugin config."""
-        config = self.plugin.config
+        """Load settings from store config."""
+        config = self.store.config
 
         # Server
         server = config.get('server', DEFAULT_SERVER)
@@ -173,32 +172,25 @@ class ConfigWidget(BasicStoreConfigWidget):
                 f'Failed to connect to:\n{server}\n\nError: {str(e)}'
             )
 
-    def commit(self):
-        """Save settings to plugin config."""
-        config = self.plugin.config
-
+    def save_settings(self):
+        """Save settings to store config."""
         # Server
         server = self.server_edit.text().strip() or DEFAULT_SERVER
-        config['server'] = server
+        self.store.config['server'] = server
 
         # Search field
-        config['search_field'] = self.search_field_combo.currentData()
+        self.store.config['search_field'] = self.search_field_combo.currentData()
 
         # Language
-        config['language'] = self.language_combo.currentData()
+        self.store.config['language'] = self.language_combo.currentData()
 
         # Sort
-        config['sort_by'] = self.sort_combo.currentData()
+        self.store.config['sort_by'] = self.sort_combo.currentData()
 
         # File formats
-        config['file_formats'] = [
+        self.store.config['file_formats'] = [
             fmt for fmt, cb in self.format_checkboxes.items() if cb.isChecked()
         ]
 
         # External browser
-        config['open_external'] = self.external_browser_cb.isChecked()
-
-        # Save the config
-        self.plugin.config = config
-
-        return True
+        self.store.config['open_external'] = self.external_browser_cb.isChecked()
